@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}{{ auteur }}{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'catalogue:auteur_liste' %}">Auteurs</a></li>
+    <li class="breadcrumb-item active">{{ auteur }}</li>
+</ol></nav>
+
+<div class="card mb-4">
+    <div class="card-body p-4">
+        <div class="d-flex justify-content-between flex-wrap gap-2">
+            <div>
+                <h1 class="h3">{{ auteur }}</h1>
+                <p class="text-muted mb-2">
+                    {% if auteur.nationalite %}{{ auteur.nationalite }}{% endif %}
+                    {% if auteur.date_naissance %} · né(e) le {{ auteur.date_naissance|date:"j F Y" }}{% endif %}
+                </p>
+            </div>
+            <div class="d-flex gap-2 align-items-start">
+                <a href="{% url 'catalogue:auteur_modifier' auteur.pk %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-pencil"></i> Modifier</a>
+                <a href="{% url 'catalogue:auteur_supprimer' auteur.pk %}" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i> Supprimer</a>
+            </div>
+        </div>
+        {% if auteur.biographie %}<p class="mb-0">{{ auteur.biographie|linebreaksbr }}</p>{% endif %}
+    </div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <h2 class="h5 mb-0">Livres de cet auteur</h2>
+    <a href="{% url 'catalogue:livre_creer' %}?auteur={{ auteur.pk }}" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg"></i> Ajouter un livre</a>
+</div>
+<div class="card">
+    <ul class="list-group list-group-flush">
+        {% for livre in livres %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <span>
+                    <a href="{{ livre.get_absolute_url }}">{{ livre.titre }}</a>
+                    {% if livre.annee_publication %}<span class="text-muted">({{ livre.annee_publication }})</span>{% endif %}
+                    <span class="badge text-bg-light border">{{ livre.get_genre_display }}</span>
+                </span>
+                <span class="text-muted small">{{ livre.nb_lecteurs }} lecteur{{ livre.nb_lecteurs|pluralize }}</span>
+            </li>
+        {% empty %}
+            <li class="list-group-item text-muted">Cet auteur n'a encore aucun livre enregistré.</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endblock %}

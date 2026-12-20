@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}{{ livre.titre }}{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'catalogue:livre_liste' %}">Livres</a></li>
+    <li class="breadcrumb-item active">{{ livre.titre }}</li>
+</ol></nav>
+
+<div class="card mb-4">
+    <div class="card-body p-4">
+        <div class="d-flex justify-content-between flex-wrap gap-2">
+            <div>
+                <h1 class="h3">{{ livre.titre }}</h1>
+                <p class="mb-2">par <a href="{{ livre.auteur.get_absolute_url }}">{{ livre.auteur }}</a></p>
+            </div>
+            <div class="d-flex gap-2 align-items-start">
+                <a href="{% url 'catalogue:livre_modifier' livre.pk %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-pencil"></i> Modifier</a>
+                <a href="{% url 'catalogue:livre_supprimer' livre.pk %}" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i> Supprimer</a>
+            </div>
+        </div>
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Genre</dt><dd class="col-sm-9">{{ livre.get_genre_display }}</dd>
+            <dt class="col-sm-3">Année</dt><dd class="col-sm-9">{{ livre.annee_publication|default:"Non renseignée" }}</dd>
+            <dt class="col-sm-3">ISBN</dt><dd class="col-sm-9">{{ livre.isbn|default:"Non renseigné" }}</dd>
+            {% if livre.resume %}<dt class="col-sm-3">Résumé</dt><dd class="col-sm-9">{{ livre.resume|linebreaksbr }}</dd>{% endif %}
+        </dl>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <h2 class="h5">Lecteurs de ce livre</h2>
+        <div class="card">
+            <ul class="list-group list-group-flush">
+                {% for lecteur in lecteurs %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <a href="{{ lecteur.get_absolute_url }}">{{ lecteur }}</a>
+                        <form method="post" action="{% url 'catalogue:livre_retirer_lecteur' livre.pk lecteur.pk %}">
+                            {% csrf_token %}
+                            <button class="btn btn-sm btn-outline-danger" title="Retirer"><i class="bi bi-x-lg"></i></button>
+                        </form>
+                    </li>
+                {% empty %}
+                    <li class="list-group-item text-muted">Personne n'a encore lu ce livre.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <h2 class="h5">Ajouter un lecteur</h2>
+        <div class="card"><div class="card-body">
+            {% if form_ajout.fields.lecteur.queryset.exists %}
+                <form method="post" action="{% url 'catalogue:livre_ajouter_lecteur' livre.pk %}">
+                    {% csrf_token %}
+                    <div class="mb-3">{{ form_ajout.lecteur }}</div>
+                    <button type="submit" class="btn btn-primary w-100"><i class="bi bi-person-plus"></i> Ajouter</button>
+                </form>
+            {% else %}
+                <p class="text-muted mb-2">Aucun autre lecteur disponible.</p>
+                <a href="{% url 'catalogue:lecteur_creer' %}" class="btn btn-sm btn-outline-primary">Inscrire un lecteur</a>
+            {% endif %}
+        </div></div>
+    </div>
+</div>
+{% endblock %}

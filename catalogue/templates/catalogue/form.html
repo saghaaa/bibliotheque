@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}{{ titre }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body p-4">
+                <h1 class="h4 mb-4">{{ titre }}</h1>
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                {% endif %}
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% for field in form %}
+                        <div class="mb-3">
+                            <label class="form-label" for="{{ field.id_for_label }}">
+                                {{ field.label }}{% if field.field.required %} <span class="text-danger">*</span>{% endif %}
+                            </label>
+                                {% if field.widget_type == "checkboxselectmultiple" %}
+                                    <div class="border rounded p-2 bg-light" style="max-height: 14rem; overflow-y: auto;">
+                                        {% for case in field %}
+                                            <div class="form-check">
+                                                {{ case.tag }}
+                                                <label class="form-check-label" for="{{ case.id_for_label }}">{{ case.choice_label }}</label>
+                                            </div>
+                                        {% empty %}
+                                            <span class="text-muted">Aucun livre disponible.</span>
+                                        {% endfor %}
+                                    </div>
+                                {% else %}
+                                    {{ field }}
+                                {% endif %}
+                            {% if field.errors %}
+                                <div class="invalid-feedback d-block">{{ field.errors|join:" " }}</div>
+                            {% endif %}
+                            {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                        </div>
+                    {% endfor %}
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Enregistrer</button>
+                        {% if objet %}
+                            <a href="{{ objet.get_absolute_url }}" class="btn btn-outline-secondary">Annuler</a>
+                        {% else %}
+                            <a href="{% url retour %}" class="btn btn-outline-secondary">Annuler</a>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

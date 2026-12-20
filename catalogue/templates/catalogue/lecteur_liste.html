@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Lecteurs{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Lecteurs</h1>
+    <a href="{% url 'catalogue:lecteur_creer' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Inscrire un lecteur</a>
+</div>
+
+{% include "catalogue/_recherche.html" with placeholder="Nom, prénom ou e-mail…" %}
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr><th>Nom</th><th>E-mail</th><th>Inscription</th><th class="text-end">Livres lus</th></tr>
+            </thead>
+            <tbody>
+                {% for lecteur in lecteurs %}
+                    <tr>
+                        <td><a href="{{ lecteur.get_absolute_url }}">{{ lecteur.nom }} {{ lecteur.prenom }}</a></td>
+                        <td>{{ lecteur.email }}</td>
+                        <td>{{ lecteur.date_inscription|date:"d/m/Y" }}</td>
+                        <td class="text-end"><span class="badge text-bg-secondary">{{ lecteur.nb_livres }}</span></td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="4" class="text-center text-muted py-4">
+                        {% if q %}Aucun lecteur ne correspond à « {{ q }} ».{% else %}Aucun lecteur inscrit pour le moment.{% endif %}
+                    </td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

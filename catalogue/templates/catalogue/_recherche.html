@@ -1,0 +1,19 @@
+<form method="get" class="row g-2 mb-3">
+    <div class="col-sm">
+        <input type="search" name="q" value="{{ q }}" class="form-control" placeholder="{{ placeholder|default:'Rechercher…' }}">
+    </div>
+    {% if genres %}
+        <div class="col-sm-auto">
+            <select name="genre" class="form-select">
+                <option value="">Tous les genres</option>
+                {% for code, libelle in genres %}
+                    <option value="{{ code }}" {% if code == genre %}selected{% endif %}>{{ libelle }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    {% endif %}
+    <div class="col-sm-auto">
+        <button class="btn btn-outline-secondary" type="submit"><i class="bi bi-search"></i> Rechercher</button>
+        {% if q or genre %}<a class="btn btn-link" href="?">Réinitialiser</a>{% endif %}
+    </div>
+</form>

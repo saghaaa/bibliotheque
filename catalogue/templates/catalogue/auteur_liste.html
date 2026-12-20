@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Auteurs{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Auteurs</h1>
+    <a href="{% url 'catalogue:auteur_creer' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Ajouter un auteur</a>
+</div>
+
+{% include "catalogue/_recherche.html" with placeholder="Nom ou prénom…" %}
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr><th>Nom</th><th>Nationalité</th><th>Naissance</th><th class="text-end">Livres</th></tr>
+            </thead>
+            <tbody>
+                {% for auteur in auteurs %}
+                    <tr>
+                        <td><a href="{{ auteur.get_absolute_url }}">{{ auteur.nom }} {{ auteur.prenom }}</a></td>
+                        <td>{{ auteur.nationalite|default:"—" }}</td>
+                        <td>{{ auteur.date_naissance|date:"d/m/Y"|default:"—" }}</td>
+                        <td class="text-end"><span class="badge text-bg-secondary">{{ auteur.nb_livres }}</span></td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="4" class="text-center text-muted py-4">
+                        {% if q %}Aucun auteur ne correspond à « {{ q }} ».{% else %}Aucun auteur enregistré pour le moment.{% endif %}
+                    </td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
